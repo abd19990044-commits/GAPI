@@ -1,72 +1,52 @@
-GAPI — Green Analytical Procedure Index
+# GAPI — Green Analytical Procedure Index
 
-A lightweight, zero-dependency, browser-based interactive tool for generating publication-ready Green Analytical Procedure Index (GAPI) pictograms and exporting structured greenness assessment reports.
+An interactive, browser-based **GAPI (Green Analytical Procedure Index) Chart Generator** for evaluating the greenness of analytical procedures and exporting publication-ready pictograms and assessment data.
 
-Overview
+## Live website
 
-The Green Analytical Procedure Index (GAPI), introduced by Justyna Płotka-Wasylka (Talanta, 2018), evaluates the environmental impact of an entire analytical methodology—from sample collection to final determination—using a five-pentagon color-coded pictogram (green, yellow, and red) across 15 parameters plus a central circle indicating quantitative procedures.
+After GitHub Pages is enabled, the application is published at:
 
-This web application replaces legacy macro-enabled spreadsheets with a fast, cross-platform, self-contained HTML tool that works offline on desktop and mobile browsers without installation.
+**https://abd19990044-commits.github.io/GAPI/**
 
-Key Features
+## Features
 
-Real-Time Procedural SVG Rendering: Geometrically constructed five-pentagon pictogram computed via exact trigonometry—ensuring zero sub-pixel gaps, crisp edges at any zoom level, and publication-grade resolution.
+- Interactive five-pentagon GAPI pictogram with 15 assessment criteria.
+- Separate selection for quantification mode.
+- Live green, yellow, red, and unselected criterion counts.
+- Bidirectional interaction: select a criterion from the form or click its pictogram segment.
+- Optional criterion numbers on the chart.
+- Export the pictogram as a high-resolution PNG or vector SVG.
+- Copy the PNG image to the clipboard where the browser supports it.
+- Export all selections and summary counts to an Excel-compatible CSV file.
+- Responsive layout for desktop and mobile screens.
+- Runs entirely in the browser; assessment selections are not sent to a server.
 
-Complete 15-Parameter GAPI Logic:
+## Deploy with GitHub Pages
 
-Quantification Mode: Toggle between Qualification & Quantification (central circle rendered) and Qualification Only.
+This repository includes a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. It publishes the website automatically whenever changes are pushed to the `main` branch, and it can also be started manually from the Actions tab.
 
-Sample Preparation (1–8): Collection, Preservation, Transport, Storage, Type of method, Scale of extraction, Solvents/reagents used, and Additional treatments.
+**One-time setup:**
 
-Reagents and Solvents (9–11): Amount, Health hazard (NFPA 704), and Safety hazard (NFPA 704).
+1. Open this repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Save the setting if GitHub displays a Save button.
+5. Open the **Actions** tab and check the **Deploy GAPI to GitHub Pages** workflow.
 
-Instrumentation (12–15): Energy consumption, Occupational hazard, Waste volume, and Waste treatment.
+Once the first deployment succeeds, open:
 
-Bidirectional Interactive Highlighting: Hovering over or clicking any segment in the pictogram highlights and scrolls smoothly to its corresponding dropdown parameter (and vice versa).
+**https://abd19990044-commits.github.io/GAPI/**
 
-Optional Segment Numbering: Toggle parameter numbers (1–15) on or off inside the pictogram for manuscript review or clean publication export.
+Subsequent commits to `main` will update the live website automatically.
 
-Multi-Format Export:
+## Run locally
 
-Copy Image: One-click high-resolution (2400 px wide) PNG copy directly to the system clipboard for pasting into Word, PowerPoint, or manuscripts.
+Download `index.html` and open it in a modern web browser. No installation, backend, or build step is required.
 
-Save PNG: High-resolution raster export with a pure white background.
+## Scientific reference
 
-Save SVG: Clean, stripped vector graphic ready for Adobe Illustrator, Inkscape, or journal submission.
+Płotka-Wasylka, J. (2018). A new tool for the evaluation of the analytical procedure: Green Analytical Procedure Index. *Talanta, 181*, 204–209. https://doi.org/10.1016/j.talanta.2018.01.013
 
-Export CSV: Structured, Excel-compatible (UTF-8 BOM) tabular summary of all selected options, color ratings, and environmental impact counts for Supporting Information (SI) tables.
+## License
 
-Quick Start
-
-Option 1: Run Locally (No Server Required)
-
-Download gapi-generator-universal-v2.html from this repository (or rename it to index.html).
-
-Double-click the file to open it in any modern or legacy web browser.
-
-No internet connection, Node.js runtime, or build step is required.
-
-Option 2: Host on GitHub Pages
-
-Fork or clone this repository.
-
-Rename gapi-generator-universal-v2.html to index.html in the root directory.
-
-Go to Settings → Pages, select the main branch and / (root) folder, and click Save.
-
-Architecture & Browser Compatibility
-
-Single-File Architecture: All HTML, CSS, and vanilla ES5 JavaScript are bundled into a single standalone file (~23 KB).
-
-Universal Compatibility: Written in strict ES5 JavaScript with progressive CSS Grid enhancement and SVG attribute fallbacks—tested across Chrome, Firefox, Safari (macOS & iOS), Edge, Android WebViews, and legacy browsers.
-
-Privacy First: 100% client-side execution. No analytical data or selections are ever transmitted to external servers.
-
-Scientific Reference
-
-If you use GAPI pictograms generated by this tool in your scientific publications, cite the original methodology paper.
-
-
-License
-
-This project is licensed under the Apache License 2.0 — see the LICENSE file for details.
+This project is distributed under the Apache License 2.0. See [LICENSE](LICENSE).
