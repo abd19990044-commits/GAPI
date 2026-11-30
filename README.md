@@ -31,7 +31,7 @@ This repository includes a GitHub Actions workflow at `.github/workflows/deploy-
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 4. Save the setting if GitHub displays a Save button.
-5. Open the **Actions** tab and check the **Deploy GAPI to GitHub Pages** workflow.
+5. Open the **Actions** tab and check the **Deploy GAPI to GitHub Pages** workflow. The first-time Pages activation must be done in repository settings by an owner or maintainer; the workflow's default token cannot create the Pages site itself.
 
 Once the first deployment succeeds, open:
 
