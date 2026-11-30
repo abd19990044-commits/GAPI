@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GAPI Generator — Green Analytical Procedure Index</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff;
+  --card:#ffffff;
+  --ink:#12241b;
+  --mut:#587064;
+  --line:#dce6e0;
+  --acc:#0b7a54;
+  --acc2:#e6f4ed;
+  --sh:0 1px 3px rgba(16,40,30,.05),0 8px 24px rgba(16,40,30,.06);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:0;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:0;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{
+  direction:ltr;
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  -webkit-text-size-adjust:100%;
+}
+*,*:before,*:after{box-sizing:border-box}
+body{
+  margin:0;
+  direction:ltr;
+  text-align:left;
+  background:#ffffff;
+  background:var(--bg);
+  color:#12241b;
+  color:var(--ink);
+  font:400 15.5px/1.65 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hero{padding:34px 0 20px;border-bottom:1px solid #eef3f0;margin-bottom:24px}
+.tag{
+  display:inline-block;
+  font:600 12px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#0b7a54;
+  color:var(--acc);
+  background:#e6f4ed;
+  background:var(--acc2);
+  padding:7px 12px;
+  border-radius:99px;
+}
+h1{margin:14px 0 8px;font-size:32px;font-size:clamp(26px,4.4vw,38px);line-height:1.2;letter-spacing:-.01em}
+.hero p{margin:6px 0;color:#587064;color:var(--mut);max-width:72ch}
+a{color:#0b7a54;color:var(--acc);text-decoration:underline}
+
+/* Universal responsive layout with progressive CSS Grid enhancement */
+.grid{display:block;padding-bottom:40px}
+.prev{margin-bottom:20px}
+@supports(display:grid){
+  .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+  .prev{margin-bottom:0}
+  @media(min-width:920px){
+    .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+    .prev{position:-webkit-sticky;position:sticky;top:16px;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start}
+  }
+}
+@media(min-width:920px){
+  @supports not (display:grid){
+    .grid:after{content:"";display:table;clear:both}
+    .prev{float:left;width:48%;margin-right:2%}
+    .form{float:right;width:50%}
+  }
+}
+
+.card{
+  background:#ffffff;
+  background:var(--card);
+  border:1px solid #dce6e0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 1px 3px rgba(16,40,30,.05),0 8px 24px rgba(16,40,30,.06);
+  box-shadow:var(--sh);
+  padding:20px;
+}
+.paper{background:#ffffff;border-radius:12px;border:1px solid #e6ece8;padding:6px;overflow:hidden}
+svg{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#gapi path{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:fill .25s}
+
+.chips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:14px -4px}
+.chip{
+  display:-webkit-inline-flex;
+  display:inline-flex;
+  -webkit-align-items:center;
+  align-items:center;
+  background:#ffffff;
+  border:1px solid #dce6e0;
+  border:1px solid var(--line);
+  border-radius:99px;
+  padding:4px 12px;
+  margin:4px;
+  font-size:13.5px;
+}
+.chip i,.dot{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#c3cfc9;
+  display:inline-block;
+  margin-right:7px;
+  -webkit-flex:none;
+  flex:none;
+}
+.chip b{margin-right:4px}
+.chip.g i,[data-c="g"] .dot{background:#22c55e}
+.chip.y i,[data-c="y"] .dot{background:#eab308}
+.chip.r i,[data-c="r"] .dot{background:#ef4444}
+
+.btns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+button{
+  font:600 14px/1.2 inherit;
+  font-family:inherit;
+  border:1px solid #dce6e0;
+  border:1px solid var(--line);
+  background:#ffffff;
+  background:var(--card);
+  color:#12241b;
+  color:var(--ink);
+  padding:10px 14px;
+  margin:4px;
+  border-radius:11px;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+  touch-action:manipulation;
+  transition:transform .12s,background .2s;
+}
+button:hover{background:#e6f4ed;background:var(--acc2)}
+button:active{transform:scale(.97)}
+button.pri{background:#0b7a54;background:var(--acc);border-color:#0b7a54;border-color:var(--acc);color:#ffffff}
+button.pri:hover{filter:brightness(1.08);background:#0b7a54;background:var(--acc)}
+button.on{background:#e6f4ed;background:var(--acc2);border-color:#0b7a54;border-color:var(--acc);color:#0b7a54;color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+button:focus,select:focus{outline:2px solid #2563eb;outline-offset:2px}
+
+#msg{min-height:1.6em;margin:12px 0 0;font-size:13.5px;color:#0b7a54;color:var(--acc)}
+#msg.err{color:#d03a3a}
+.note{font-size:13px;color:#587064;color:var(--mut);margin:6px 0 0}
+
+.form .sec{margin-bottom:16px}
+.form .sec:last-child{margin-bottom:0}
+@supports(display:grid){
+  .form{display:grid;gap:16px;align-content:start}
+  .form .sec{margin-bottom:0}
+}
+.sec h2{margin:0 0 8px;font-size:17.5px;font-weight:700;color:#12241b;color:var(--ink)}
+
+.f{
+  display:block;
+  padding:10px;
+  border-top:1px solid #dce6e0;
+  border-top:1px solid var(--line);
+  border-radius:10px;
+}
+.sec h2+.f{border-top:0}
+.f.on{background:#e6f4ed;background:var(--acc2)}
+.f label{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  font-weight:600;
+  font-size:14.5px;
+  text-align:left;
+  -webkit-justify-content:flex-start;
+  justify-content:flex-start;
+  margin-bottom:6px;
+}
+.f label b{
+  background:#e6f4ed;
+  background:var(--acc2);
+  color:#0b7a54;
+  color:var(--acc);
+  border-radius:7px;
+  min-width:26px;
+  text-align:center;
+  font-size:12.5px;
+  padding:1px 6px;
+  margin-right:8px;
+}
+select{
+  display:block;
+  width:100%;
+  max-width:100%;
+  font:inherit;
+  font-size:14.5px;
+  direction:ltr;
+  text-align:left;
+  color:#12241b;
+  color:var(--ink);
+  background:#ffffff;
+  background:var(--card);
+  border:1px solid #dce6e0;
+  border:1px solid var(--line);
+  border-left:5px solid #c3cfc9;
+  border-radius:10px;
+  padding:10px 12px;
+  min-height:42px;
+}
+.f[data-c="g"] select{border-left-color:#22c55e}
+.f[data-c="y"] select{border-left-color:#eab308}
+.f[data-c="r"] select{border-left-color:#ef4444}
+.d{text-align:left;font-size:12.5px;color:#587064;color:var(--mut);line-height:1.5;margin-top:6px}
+.d:empty{display:none}
+footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20px 0 32px;color:#587064;color:var(--mut);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<span class="tag">Green Analytical Procedure Index</span>
+<h1>GAPI Chart Generator</h1>
+<p>Select the evaluation level for each parameter from the dropdown menus to render the five-pentagon pictogram in real time, then copy the chart or export it as PNG, SVG, or CSV.</p>
+<p>Methodology reference: <a href="https://doi.org/10.1016/j.talanta.2018.01.013" target="_blank" rel="noopener">J. P&#322;otka-Wasylka, Talanta 181 (2018) 204–209 (DOI: 10.1016/j.talanta.2018.01.013)</a></p>
+</div></header>
+<main class="wrap grid">
+<section class="card prev" aria-label="GAPI Pictogram">
+<div class="paper"><svg id="gapi" viewBox="0 0 3717 2759" role="img" aria-label="GAPI Pictogram"><rect id="bg" x="0" y="0" width="3717" height="2759" fill="#ffffff"/></svg></div>
+<div class="chips" aria-live="polite"><span class="chip g"><i></i><b id="cg">0</b> Green</span><span class="chip y"><i></i><b id="cy">0</b> Yellow</span><span class="chip r"><i></i><b id="cr">0</b> Red</span><span class="chip"><i></i><b id="cw">15</b> Unselected</span></div>
+<div class="btns">
+  <button id="bcopy" type="button" class="pri">Copy Image</button>
+  <button id="bpng" type="button">Save PNG</button>
+  <button id="bsvg" type="button">Save SVG</button>
+  <button id="bcsv" type="button">Export CSV</button>
+  <button id="bnums" type="button" aria-pressed="false">Show Numbers</button>
+  <button id="breset" type="button">Reset</button>
+</div>
+<p id="msg" role="status"></p>
+<p class="note">Click any segment in the pictogram to jump directly to its parameter. Black group borders appear once at least one criterion in a group is selected, and the central circle indicates a quantitative procedure.</p>
+</section>
+<section class="form" id="form"></section>
+</main>
+<footer><div class="wrap">Green Analytical Procedure Index (GAPI) — Interactive Pictogram &amp; Greenness Assessment Tool.</div></footer>
+<script>
+(function(){
+  'use strict';
+
+  var D = {
+    f: [
+      {id:1, ph:'Collection (1)', o:[['In-line','g'],['On-line or at-line','y'],['Off-line','r']], name:'Collection'},
+      {id:2, ph:'Preservation (2)', o:[['None','g'],['Chemical or physical','y'],['Physico-chemical','r']], name:'Preservation'},
+      {id:3, ph:'Transport (3)', o:[['None','g'],['Required','r']], name:'Transport'},
+      {id:4, ph:'Storage (4)', o:[['None','g'],['Under normal conditions','y'],['Under special conditions','r']], name:'Storage'},
+      {id:5, ph:'Type of method (5)', o:[['No sample preparation','g'],['Simple procedures','y'],['Extraction required','r']], name:'Type of method'},
+      {id:6, ph:'Scale of extraction (6)', o:[['Nano-extraction','g'],['Micro-extraction','y'],['Macro-extraction','r']], name:'Scale of extraction'},
+      {id:7, ph:'Solvents / reagents used (7)', o:[['Solvent-free methods','g'],['Green solvents / reagents','y'],['Non-green solvents / reagents','r']], name:'Solvents / reagents used'},
+      {id:8, ph:'Additional treatments (8)', o:[['None','g'],['Simple treatments','y'],['Advanced treatments','r']], name:'Additional treatments'},
+      {id:9, ph:'Amount (9)', o:[['< 10 mL (< 10 g)','g'],['10-100 mL (10-100 g)','y'],['> 100 mL (> 100 g)','r']], name:'Amount'},
+      {id:10, ph:'Health hazard (10)', o:[['Slightly toxic, slight irritant; NFPA health hazard score of 0 or 1. No special hazards.','g'],['Moderately toxic; could cause temporary incapacitation; NFPA = 2 or 3.','y'],['Serious injury on short-term exposure; known or suspected small animal carcinogen; NFPA = 4.','r']], name:'Health hazard'},
+      {id:11, ph:'Safety hazard (11)', o:[['Highest NFPA flammability or instability score of 0 or 1. No special hazards.','g'],['Highest NFPA flammability or instability score = 2 or 3, or a special hazard is used.','y'],['Highest NFPA flammability or instability score of 4.','r']], name:'Safety hazard'},
+      {id:12, ph:'Energy (12)', o:[['<= 0.1 kWh per sample','g'],['<= 1.5 kWh per sample','y'],['> 1.5 kWh per sample','r']], name:'Energy'},
+      {id:13, ph:'Occupational hazard (13)', o:[['Hermetic sealing of the analytical process','g'],['Emission of vapours to the atmosphere','r']], name:'Occupational hazard'},
+      {id:14, ph:'Waste (14)', o:[['< 1 mL (< 1 g)','g'],['1-10 mL (1-10 g)','y'],['> 10 mL (>10 g)','r']], name:'Waste'},
+      {id:15, ph:'Waste treatment (15)', o:[['Recycling','g'],['Degradation, passivation','y'],['No treatment','r']], name:'Waste treatment'}
+    ],
+    q: ['Procedure for qualification and quantification', 'Procedure only for qualification'],
+    groups: [[1,2,3,4], [5], [6,7,8], [9,10,11], [12,13,14,15]],
+    sections: [
+      ['Sample Preparation', [1,2,3,4,5,6,7,8]],
+      ['Reagents and Solvents', [9,10,11]],
+      ['Instrumentation', [12,13,14,15]]
+    ]
+  };
+
+  function $(s) { return document.querySelector(s); }
+
+  /* Safe class toggle compatible with both HTML and SVG elements across all browsers */
+  function setClass(el, cls, on) {
+    if (!el) return;
+    var cur = (el.getAttribute('class') || '').split(/\s+/);
+    var out = [], i;
+    for (i = 0; i < cur.length; i++) {
+      if (cur[i] && cur[i] !== cls) out.push(cur[i]);
+    }
+    if (on) out.push(cls);
+    if (out.length) el.setAttribute('class', out.join(' '));
+    else el.removeAttribute('class');
+  }
+
+  /* Safe ancestor lookup by attribute (supports SVG elements in legacy browsers) */
+  function closestByAttr(el, attr) {
+    while (el && el !== document) {
+      if (el.getAttribute && el.getAttribute(attr) !== null) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function revokeUrl(url) {
+    if (!url) return;
+    try {
+      var u = window.URL || window.webkitURL;
+      if (u && u.revokeObjectURL) u.revokeObjectURL(url);
+    } catch (e) {}
+  }
+
+  var C = {g:'#00ff00', y:'#ffff00', r:'#ff0000', w:'#ffffff'};
+  var EDGE = 780, GAP = 70, NS = 'http://www.w3.org/2000/svg', RAD = Math.PI / 180, MARGIN = 140;
+  var VW = 0, VH = 0, showNums = false;
+  var pathData = {}, centroids = {};
+
+  function polyCenter(pts) {
+    var sx = 0, sy = 0, i;
+    for (i = 0; i < pts.length; i++) {
+      sx += pts[i][0];
+      sy += pts[i][1];
+    }
+    return [sx / pts.length, sy / pts.length];
+  }
+
+  /* ===== Procedural Geometry for GAPI Pictogram ===== */
+  (function buildGeometry() {
+    var R = EDGE / (2 * Math.sin(36 * RAD));
+    var AP = EDGE / (2 * Math.tan(36 * RAD));
+    var DIST = 2 * AP + GAP;
+
+    function pt(c, r, deg) {
+      return [c[0] + r * Math.cos(deg * RAD), c[1] - r * Math.sin(deg * RAD)];
+    }
+    function mid(p, q) {
+      return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    }
+    function v(c, d) {
+      return pt(c, R, d);
+    }
+
+    var O = [0, 0];
+    var cTL = pt(O, DIST, 126);
+    var cTR = pt(O, DIST, 54);
+    var cBL = pt(O, DIST, 198);
+    var cBR = pt(O, DIST, 342);
+    var polys = {};
+
+    /* Center pentagon (5) */
+    var cDegs = [90, 18, 306, 234, 162], i;
+    polys[5] = [];
+    for (i = 0; i < cDegs.length; i++) polys[5].push(pt(O, R, cDegs[i]));
+
+    /* Top-left pentagon: 6, 7, 8 */
+    polys[8] = [v(cTL,126), v(cTL,54), v(cTL,342), cTL];
+    polys[7] = [v(cTL,126), cTL, v(cTL,270), v(cTL,198)];
+    polys[6] = [cTL, v(cTL,342), v(cTL,270)];
+
+    /* Top-right pentagon: 9, 10, 11 */
+    polys[10] = [v(cTR,198), v(cTR,126), v(cTR,54), cTR];
+    polys[11] = [cTR, v(cTR,54), v(cTR,342), v(cTR,270)];
+    polys[9] = [v(cTR,198), cTR, v(cTR,270)];
+
+    /* Bottom-left pentagon: 1, 2, 3, 4 */
+    var m1 = mid(v(cBL,270), v(cBL,198));
+    var m2 = mid(v(cBL,198), v(cBL,126));
+    polys[4] = [m2, v(cBL,126), v(cBL,54), cBL];
+    polys[1] = [cBL, v(cBL,54), v(cBL,342)];
+    polys[2] = [m1, cBL, v(cBL,342), v(cBL,270)];
+    polys[3] = [m2, v(cBL,198), m1, cBL];
+
+    /* Bottom-right pentagon: 12, 13, 14, 15 */
+    var m3 = mid(v(cBR,54), v(cBR,342));
+    var m4 = mid(v(cBR,342), v(cBR,270));
+    polys[13] = [v(cBR,126), v(cBR,54), m3, cBR];
+    polys[14] = [cBR, m3, v(cBR,342), m4];
+    polys[15] = [v(cBR,198), cBR, m4, v(cBR,270)];
+    polys[12] = [v(cBR,198), v(cBR,126), cBR];
+
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var id, j, p;
+    for (id = 1; id <= 15; id++) {
+      for (j = 0; j < polys[id].length; j++) {
+        p = polys[id][j];
+        if (p[0] < minX) minX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] > maxY) maxY = p[1];
+      }
+    }
+
+    var x0 = minX - MARGIN, y0 = minY - MARGIN;
+    VW = Math.round(maxX + MARGIN - x0);
+    VH = Math.round(maxY + MARGIN - y0);
+
+    var g = document.getElementById('gapi');
+    g.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
+    var bg = g.querySelector('#bg');
+    bg.setAttribute('width', VW);
+    bg.setAttribute('height', VH);
+
+    function fmt(n) { return (+n.toFixed(1)); }
+
+    for (id = 1; id <= 15; id++) {
+      var segs = [];
+      for (j = 0; j < polys[id].length; j++) {
+        segs.push(fmt(polys[id][j][0] - x0) + ' ' + fmt(polys[id][j][1] - y0));
+      }
+      var dStr = 'M' + segs.join('L') + 'Z';
+      pathData[id] = dStr;
+
+      var ctr = polyCenter(polys[id]);
+      if (id === 5) centroids[id] = [fmt(ctr[0] - x0), fmt(ctr[1] - y0 - EDGE * 0.36)];
+      else centroids[id] = [fmt(ctr[0] - x0), fmt(ctr[1] - y0)];
+
+      var pathEl = document.createElementNS(NS, 'path');
+      pathEl.id = 'S_' + id;
+      pathEl.setAttribute('data-f', String(id));
+      pathEl.setAttribute('d', dStr);
+      pathEl.setAttribute('fill', '#ffffff');
+      pathEl.setAttribute('stroke', '#cfd8d3');
+      pathEl.setAttribute('stroke-width', '12.7');
+      pathEl.setAttribute('stroke-linejoin', 'round');
+      g.appendChild(pathEl);
+    }
+
+    /* Optional criterion numbers overlay (hidden by default) */
+    var lblGroup = document.createElementNS(NS, 'g');
+    lblGroup.id = 'lbls';
+    lblGroup.setAttribute('pointer-events', 'none');
+    lblGroup.style.display = 'none';
+    for (id = 1; id <= 15; id++) {
+      var txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', centroids[id][0]);
+      txt.setAttribute('y', centroids[id][1]);
+      txt.setAttribute('dy', '0.35em');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      txt.setAttribute('font-size', '108');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('fill', '#111827');
+      txt.setAttribute('stroke', '#ffffff');
+      txt.setAttribute('stroke-width', '22');
+      txt.setAttribute('paint-order', 'stroke');
+      txt.textContent = String(id);
+      lblGroup.appendChild(txt);
+    }
+    g.appendChild(lblGroup);
+
+    /* Top-level hover highlight ring (prevents z-order border clipping) */
+    var hlRing = document.createElementNS(NS, 'path');
+    hlRing.id = 'hl-ring';
+    hlRing.setAttribute('fill', 'none');
+    hlRing.setAttribute('stroke', '#2563eb');
+    hlRing.setAttribute('stroke-width', '34');
+    hlRing.setAttribute('stroke-linejoin', 'round');
+    hlRing.setAttribute('pointer-events', 'none');
+    hlRing.style.display = 'none';
+    g.appendChild(hlRing);
+
+    /* Central quantification circle */
+    var c = document.createElementNS(NS, 'circle');
+    c.id = 'E_1';
+    c.setAttribute('cx', fmt(-x0));
+    c.setAttribute('cy', fmt(-y0));
+    c.setAttribute('r', fmt(EDGE * 0.27));
+    c.setAttribute('fill', 'none');
+    c.setAttribute('stroke', 'none');
+    c.setAttribute('stroke-width', '38.1');
+    c.setAttribute('pointer-events', 'none');
+    g.appendChild(c);
+  })();
+
+  /* Always start completely white and unselected on initial open */
+  var sel = {}, qual = -1, i;
+  for (i = 0; i < D.f.length; i++) {
+    sel[D.f[i].id] = -1;
+  }
+
+  var form = $('#form');
+
+  function createCard(title) {
+    var c = document.createElement('div');
+    c.className = 'card sec';
+    var h = document.createElement('h2');
+    h.textContent = title;
+    c.appendChild(h);
+    form.appendChild(c);
+    return c;
+  }
+
+  function makeField(host, key, num, name, ph, opts) {
+    var r = document.createElement('div');
+    r.className = 'f';
+    r.id = 'f' + key;
+    r.setAttribute('data-c', 'w');
+
+    var l = document.createElement('label');
+    l.htmlFor = 's' + key;
+    var dot = document.createElement('i');
+    dot.className = 'dot';
+    l.appendChild(dot);
+
+    if (num) {
+      var b = document.createElement('b');
+      b.textContent = String(num);
+      l.appendChild(b);
+    }
+    l.appendChild(document.createTextNode(name));
+
+    var s = document.createElement('select');
+    s.id = 's' + key;
+    var phOpt = document.createElement('option');
+    phOpt.text = ph;
+    phOpt.value = '-1';
+    s.appendChild(phOpt);
+
+    for (var idx = 0; idx < opts.length; idx++) {
+      var opt = document.createElement('option');
+      opt.text = opts[idx];
+      opt.value = String(idx);
+      s.appendChild(opt);
+    }
+
+    var d = document.createElement('div');
+    d.className = 'd';
+    d.id = 'd' + key;
+
+    r.appendChild(l);
+    r.appendChild(s);
+    r.appendChild(d);
+    host.appendChild(r);
+    return s;
+  }
+
+  var activeHl = null;
+  function hl(id, on) {
+    var ring = document.getElementById('hl-ring');
+    if (on) {
+      if (activeHl && activeHl !== id) setClass($('#f' + activeHl), 'on', false);
+      activeHl = id;
+      setClass($('#f' + id), 'on', true);
+      if (id !== 'q' && pathData[id] && ring) {
+        ring.setAttribute('d', pathData[id]);
+        ring.style.display = 'inline';
+      } else if (ring) {
+        ring.style.display = 'none';
+      }
+    } else {
+      setClass($('#f' + id), 'on', false);
+      if (activeHl === id) {
+        activeHl = null;
+        if (ring) ring.style.display = 'none';
+      }
+    }
+  }
+
+  function wireField(s, id) {
+    s.onfocus = function() { hl(id, true); };
+    s.onblur = function() { hl(id, false); };
+    s.parentNode.onmouseenter = function() { hl(id, true); };
+    s.parentNode.onmouseleave = function() { hl(id, false); };
+  }
+
+  var qs = makeField(createCard('Quantification'), 'q', '', 'Quantification', 'Select procedure type...', D.q);
+  qs.onchange = function() {
+    qual = parseInt(qs.value, 10);
+    if (isNaN(qual)) qual = -1;
+    paint();
+  };
+  wireField(qs, 'q');
+
+  function findCrit(id) {
+    for (var k = 0; k < D.f.length; k++) {
+      if (D.f[k].id === id) return D.f[k];
+    }
+    return null;
+  }
+
+  for (var sIdx = 0; sIdx < D.sections.length; sIdx++) {
+    var sec = D.sections[sIdx];
+    var cardEl = createCard(sec[0]);
+    var ids = sec[1];
+    for (var jIdx = 0; jIdx < ids.length; jIdx++) {
+      (function(cid) {
+        var crit = findCrit(cid);
+        var optLabels = [];
+        for (var oIdx = 0; oIdx < crit.o.length; oIdx++) optLabels.push(crit.o[oIdx][0]);
+        var selEl = makeField(cardEl, cid, cid, crit.name, crit.ph, optLabels);
+        selEl.onchange = function() {
+          var val = parseInt(selEl.value, 10);
+          sel[cid] = isNaN(val) ? -1 : val;
+          paint();
+        };
+        wireField(selEl, cid);
+      })(ids[jIdx]);
+    }
+  }
+
+  var svg = $('#gapi');
+  svg.addEventListener('mouseover', function(e) {
+    var t = closestByAttr(e.target, 'data-f');
+    if (t) hl(t.getAttribute('data-f'), true);
+    else if (activeHl) hl(activeHl, false);
+  });
+  svg.addEventListener('mouseleave', function() {
+    if (activeHl) hl(activeHl, false);
+  });
+  svg.addEventListener('click', function(e) {
+    var t = closestByAttr(e.target, 'data-f');
+    if (!t) return;
+    var fid = t.getAttribute('data-f');
+    hl(fid, true);
+    var s = $('#s' + fid);
+    if (!s) return;
+    try {
+      s.scrollIntoView({block:'center', behavior:'smooth'});
+    } catch (err1) {
+      s.scrollIntoView(true);
+    }
+    try {
+      s.focus({preventScroll:true});
+    } catch (err2) {
+      s.focus();
+    }
+  });
+
+  function getCounts() {
+    var n = {g:0, y:0, r:0, w:0};
+    for (var k = 0; k < D.f.length; k++) {
+      var f = D.f[k];
+      var idx = sel[f.id];
+      var c = idx >= 0 ? f.o[idx][1] : 'w';
+      n[c]++;
+    }
+    return n;
+  }
+
+  function paint() {
+    var n = {g:0, y:0, r:0, w:0};
+    for (var k = 0; k < D.f.length; k++) {
+      var f = D.f[k];
+      var idx = sel[f.id];
+      var c = idx >= 0 ? f.o[idx][1] : 'w';
+      n[c]++;
+      $('#S_' + f.id).setAttribute('fill', C[c]);
+      var s = $('#s' + f.id);
+      s.value = String(idx);
+      s.title = idx >= 0 ? f.o[idx][0] : '';
+      $('#f' + f.id).setAttribute('data-c', c);
+      $('#d' + f.id).textContent = (idx >= 0 && f.o[idx][0].length > 34) ? f.o[idx][0] : '';
+    }
+
+    for (var gIdx = 0; gIdx < D.groups.length; gIdx++) {
+      var grp = D.groups[gIdx];
+      var anySelected = false;
+      for (var m = 0; m < grp.length; m++) {
+        if (sel[grp[m]] >= 0) { anySelected = true; break; }
+      }
+      for (var m2 = 0; m2 < grp.length; m2++) {
+        $('#S_' + grp[m2]).setAttribute('stroke', anySelected ? '#000000' : '#cfd8d3');
+      }
+    }
+
+    $('#E_1').setAttribute('stroke', qual === 0 ? '#000000' : 'none');
+    $('#sq').value = String(qual);
+    $('#cg').textContent = String(n.g);
+    $('#cy').textContent = String(n.y);
+    $('#cr').textContent = String(n.r);
+    $('#cw').textContent = String(n.w);
+  }
+
+  function say(t, err) {
+    var m = $('#msg');
+    m.textContent = t;
+    m.className = err ? 'err' : '';
+  }
+
+  function warnSuffix() {
+    var w = getCounts().w;
+    if (w > 0) {
+      return ' (Note: ' + w + (w === 1 ? ' criterion is' : ' criteria are') + ' still unselected).';
+    }
+    return '.';
+  }
+
+  function svgStr() {
+    var c = svg.cloneNode(true);
+    var ring = c.querySelector('#hl-ring');
+    if (ring && ring.parentNode) ring.parentNode.removeChild(ring);
+    var lbls = c.querySelector('#lbls');
+    if (lbls && !showNums && lbls.parentNode) lbls.parentNode.removeChild(lbls);
+    var attrs = ['class', 'role', 'aria-label', 'style'];
+    for (var a = 0; a < attrs.length; a++) c.removeAttribute(attrs[a]);
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    c.setAttribute('width', '900');
+    c.setAttribute('height', String(Math.round(900 * VH / VW)));
+    return c.outerHTML.replace(/ data-f="\d+"/g, '');
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(',');
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var raw = atob(parts[1]);
+    var arr = new Uint8Array(raw.length);
+    for (var idx = 0; idx < raw.length; idx++) arr[idx] = raw.charCodeAt(idx);
+    return new Blob([arr], {type: mime});
+  }
+
+  function toPng(onOk, onErr) {
+    var str = svgStr();
+    var u = window.URL || window.webkitURL;
+    var blobUrl = null;
+    try {
+      if (u && u.createObjectURL) {
+        blobUrl = u.createObjectURL(new Blob([str], {type: 'image/svg+xml;charset=utf-8'}));
+      }
+    } catch (e) { blobUrl = null; }
+
+    var im = new Image();
+    var triedDataUri = false;
+
+    function renderCanvas() {
+      try {
+        var W = 2400;
+        var cv = document.createElement('canvas');
+        cv.width = W;
+        cv.height = Math.round(W * VH / VW);
+        var x = cv.getContext('2d');
+        x.fillStyle = '#ffffff';
+        x.fillRect(0, 0, cv.width, cv.height);
+        x.drawImage(im, 0, 0, cv.width, cv.height);
+        if (cv.toBlob) {
+          cv.toBlob(function(b) {
+            if (b) onOk(b);
+            else onErr(new Error('png'));
+          }, 'image/png');
+        } else {
+          onOk(dataUrlToBlob(cv.toDataURL('image/png')));
+        }
+      } catch (err) {
+        onErr(err);
+      }
+    }
+
+    im.onload = function() {
+      if (blobUrl) revokeUrl(blobUrl);
+      renderCanvas();
+    };
+    im.onerror = function(err) {
+      if (blobUrl) {
+        revokeUrl(blobUrl);
+        blobUrl = null;
+      }
+      if (!triedDataUri) {
+        triedDataUri = true;
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+      } else {
+        onErr(err || new Error('svg-load'));
+      }
+    };
+
+    if (blobUrl) im.src = blobUrl;
+    else {
+      triedDataUri = true;
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+    }
+  }
+
+  var dl = null;
+  try {
+    if (window.claude && claude.use) {
+      claude.use('downloads').then(function(m) { dl = m; }, function() {});
+    }
+  } catch (e) {}
+
+  function save(name, blob, okMsg) {
+    if (dl) {
+      dl.save({filename:name, data:blob}).then(
+        function() { say(okMsg || 'File saved.'); },
+        function(e) {
+          if (!e || e.code !== 'declined') say('Unable to save in this viewer. Please open the file in a standard browser.', true);
+        }
+      );
+      return;
+    }
+    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+      window.navigator.msSaveOrOpenBlob(blob, name);
+      say(okMsg || 'File saved.');
+      return;
+    }
+    var u = window.URL || window.webkitURL;
+    var url = u.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { revokeUrl(url); }, 2000);
+    say(okMsg || 'File download started.');
+  }
+
+  /* ===== CSV Export ===== */
+  function csvCell(val) {
+    var s = val === null || val === undefined ? '' : String(val);
+    if (/[",\r\n]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function csvRow(arr) {
+    var out = [], k;
+    for (k = 0; k < arr.length; k++) out.push(csvCell(arr[k]));
+    return out.join(',');
+  }
+
+  function buildCsv() {
+    var rows = [];
+    rows.push(csvRow([
+      'Criterion ID',
+      'Category',
+      'Criterion Name',
+      'Selected Option',
+      'GAPI Color',
+      'Environmental Impact'
+    ]));
+
+    var qText = qual === 0 ? D.q[0] : (qual === 1 ? D.q[1] : 'Not selected');
+    var qColor = qual === 0 ? 'Central Circle' : (qual === 1 ? 'No Circle' : 'Unselected');
+    var qImpact = qual === 0 ? 'Quantitative & Qualitative' : (qual === 1 ? 'Qualitative Only' : 'Unselected');
+    rows.push(csvRow(['Q', 'Quantification', 'Quantification', qText, qColor, qImpact]));
+
+    var colorMap = {
+      g: ['Green', 'Low impact (Green)'],
+      y: ['Yellow', 'Medium impact (Yellow)'],
+      r: ['Red', 'High impact (Red)']
+    };
+
+    for (var sIdx = 0; sIdx < D.sections.length; sIdx++) {
+      var sec = D.sections[sIdx];
+      var ids = sec[1];
+      for (var j = 0; j < ids.length; j++) {
+        var crit = findCrit(ids[j]);
+        var idx = sel[crit.id];
+        var optText = idx >= 0 ? crit.o[idx][0] : 'Not selected';
+        var cCode = idx >= 0 ? crit.o[idx][1] : 'w';
+        var cLabel = cCode !== 'w' ? colorMap[cCode][0] : 'Unselected';
+        var impLabel = cCode !== 'w' ? colorMap[cCode][1] : 'Unselected';
+        rows.push(csvRow([crit.id, sec[0], crit.name, optText, cLabel, impLabel]));
+      }
+    }
+
+    var counts = getCounts();
+    rows.push('');
+    rows.push(csvRow(['Summary', 'Metric', 'Value']));
+    rows.push(csvRow(['Summary', 'Green Criteria (Low Impact)', counts.g]));
+    rows.push(csvRow(['Summary', 'Yellow Criteria (Medium Impact)', counts.y]));
+    rows.push(csvRow(['Summary', 'Red Criteria (High Impact)', counts.r]));
+    rows.push(csvRow(['Summary', 'Unselected Criteria', counts.w]));
+    rows.push(csvRow(['Summary', 'Quantification Mode', qText]));
+
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
+  $('#bcopy').onclick = function() {
+    if (!navigator.clipboard || !navigator.clipboard.write || typeof window.ClipboardItem === 'undefined') {
+      say('Direct clipboard copy is not supported in this browser or non-HTTPS context. Please use "Save PNG" instead.', true);
+      return;
+    }
+    toPng(function(b) {
+      navigator.clipboard.write([new ClipboardItem({'image/png': b})]).then(
+        function() { say('Image copied to clipboard. Paste it into Word, PowerPoint, or any editor' + warnSuffix()); },
+        function() { say('Unable to copy directly in this browser. Please use "Save PNG" instead.', true); }
+      );
+    }, function() {
+      say('Failed to render PNG image.', true);
+    });
+  };
+
+  $('#bpng').onclick = function() {
+    toPng(function(b) {
+      save('gapi-chart.png', b, 'PNG image ready for download' + warnSuffix());
+    }, function() {
+      say('Failed to render PNG image.', true);
+    });
+  };
+
+  $('#bsvg').onclick = function() {
+    var blob = new Blob([svgStr()], {type: 'image/svg+xml;charset=utf-8'});
+    save('gapi-chart.svg', blob, 'SVG file ready for download' + warnSuffix());
+  };
+
+  $('#bcsv').onclick = function() {
+    try {
+      var csvBlob = new Blob([buildCsv()], {type: 'text/csv;charset=utf-8;'});
+      save('gapi-selections.csv', csvBlob, 'Selections exported as CSV' + warnSuffix());
+    } catch (e) {
+      say('Failed to generate CSV file.', true);
+    }
+  };
+
+  $('#bnums').onclick = function() {
+    showNums = !showNums;
+    var lbls = document.getElementById('lbls');
+    var btn = $('#bnums');
+    if (lbls) lbls.style.display = showNums ? 'inline' : 'none';
+    setClass(btn, 'on', showNums);
+    btn.setAttribute('aria-pressed', showNums ? 'true' : 'false');
+    btn.textContent = showNums ? 'Hide Numbers' : 'Show Numbers';
+  };
+
+  $('#breset').onclick = function() {
+    for (var k = 0; k < D.f.length; k++) sel[D.f[k].id] = -1;
+    qual = -1;
+    paint();
+    say('All parameters have been reset to white.');
+  };
+
+  paint();
+})();
+</script>
+</body>
+</html>
