@@ -223,7 +223,7 @@ footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20p
 <header class="hero"><div class="wrap">
 <span class="tag">Green Analytical Procedure Index</span>
 <h1>GAPI Chart Generator</h1>
-<p>Select the evaluation level for each parameter from the dropdown menus to render the five-pentagon pictogram in real time, then copy the chart or export it as PNG, SVG, or CSV.</p>
+<p>Select the evaluation level for each parameter from the dropdown menus to render the five-pentagon pictogram in real time, then copy the chart or export it as PNG, SVG, or a PDF report that includes your selections.</p>
 <p>Methodology reference: <a href="https://doi.org/10.1016/j.talanta.2018.01.013" target="_blank" rel="noopener">J. P&#322;otka-Wasylka, Talanta 181 (2018) 204–209 (DOI: 10.1016/j.talanta.2018.01.013)</a></p>
 </div></header>
 <main class="wrap grid">
@@ -234,7 +234,7 @@ footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20p
   <button id="bcopy" type="button" class="pri">Copy Image</button>
   <button id="bpng" type="button">Save PNG</button>
   <button id="bsvg" type="button">Save SVG</button>
-  <button id="bcsv" type="button">Export CSV</button>
+  <button id="bpdf" type="button">Export PDF Report</button>
   <button id="bnums" type="button" aria-pressed="false">Show Numbers</button>
   <button id="breset" type="button">Reset</button>
 </div>
@@ -243,7 +243,7 @@ footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20p
 </section>
 <section class="form" id="form"></section>
 </main>
-<footer><div class="wrap">Green Analytical Procedure Index (GAPI) — Interactive Pictogram &amp; Greenness Assessment Tool.</div></footer>
+<footer><div class="wrap">Green Analytical Procedure Index (GAPI) — Interactive Pictogram &amp; Greenness Assessment Tool.<br>Created based on the original Excel file.</div></footer>
 <script>
 (function(){
   'use strict';
@@ -800,67 +800,300 @@ footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20p
     say(okMsg || 'File download started.');
   }
 
-  /* ===== CSV Export ===== */
-  function csvCell(val) {
-    var s = val === null || val === undefined ? '' : String(val);
-    if (/[",\r\n]/.test(s)) {
-      return '"' + s.replace(/"/g, '""') + '"';
+  /* ===== PDF Report (dependency-free, native vector output, works offline) ===== */
+  var PDF_W = {
+    r: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],
+    b: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584]
+  };
+  var PG = {W: 595.28, H: 841.89, M: 36};
+
+  function pdfSan(s) {
+    s = String(s === null || s === undefined ? '' : s)
+      .replace(/[\u2013\u2014\u2212]/g, '-')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2264/g, '<=')
+      .replace(/\u2265/g, '>=')
+      .replace(/\u00D7/g, 'x');
+    return s.replace(/[^\x20-\x7E]/g, '?');
+  }
+  function pdfNum(n) { return String(Math.round(n * 100) / 100); }
+  function pdfRgb(hex) {
+    var h = String(hex).replace('#', ''), p;
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    p = [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+    return (p[0] / 255).toFixed(3) + ' ' + (p[1] / 255).toFixed(3) + ' ' + (p[2] / 255).toFixed(3);
+  }
+  function pdfEsc(s) { return s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  function pdfWidth(s, f, size) {
+    var t = PDF_W[f], w = 0, k, c;
+    for (k = 0; k < s.length; k++) {
+      c = s.charCodeAt(k) - 32;
+      w += (c >= 0 && c < t.length) ? t[c] : 556;
     }
-    return s;
+    return w * size / 1000;
+  }
+  function pdfWrap(s, f, size, maxW) {
+    var words = pdfSan(s).split(' '), lines = [], cur = '', k, test;
+    for (k = 0; k < words.length; k++) {
+      test = cur ? cur + ' ' + words[k] : words[k];
+      if (cur && pdfWidth(test, f, size) > maxW) {
+        lines.push(cur);
+        cur = words[k];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
   }
 
-  function csvRow(arr) {
-    var out = [], k;
-    for (k = 0; k < arr.length; k++) out.push(csvCell(arr[k]));
-    return out.join(',');
+  /* Page drawing helpers: coordinates are measured from the TOP-LEFT corner in points */
+  function PdfPage() { this.o = []; }
+  PdfPage.prototype.rect = function(x, y, w, h, fill, stroke, lw) {
+    var op = fill && stroke ? 'B' : (fill ? 'f' : 'S');
+    this.o.push((fill ? pdfRgb(fill) + ' rg ' : '') + (stroke ? pdfRgb(stroke) + ' RG ' + pdfNum(lw || 0.5) + ' w ' : '') +
+      pdfNum(x) + ' ' + pdfNum(PG.H - y - h) + ' ' + pdfNum(w) + ' ' + pdfNum(h) + ' re ' + op);
+  };
+  PdfPage.prototype.line = function(x1, y1, x2, y2, col, lw) {
+    this.o.push(pdfRgb(col) + ' RG ' + pdfNum(lw || 0.5) + ' w ' + pdfNum(x1) + ' ' + pdfNum(PG.H - y1) + ' m ' + pdfNum(x2) + ' ' + pdfNum(PG.H - y2) + ' l S');
+  };
+  PdfPage.prototype.poly = function(pts, fill, stroke, lw) {
+    var d = [], k;
+    for (k = 0; k < pts.length; k++) d.push(pdfNum(pts[k][0]) + ' ' + pdfNum(PG.H - pts[k][1]) + (k ? ' l' : ' m'));
+    this.o.push('1 j 1 J ' + pdfRgb(fill) + ' rg ' + pdfRgb(stroke) + ' RG ' + pdfNum(lw) + ' w ' + d.join(' ') + ' h B');
+  };
+  PdfPage.prototype.circle = function(cx, cy, r, stroke, lw) {
+    var k = 0.5523 * r, y = PG.H - cy;
+    this.o.push(pdfRgb(stroke) + ' RG ' + pdfNum(lw) + ' w ' +
+      pdfNum(cx + r) + ' ' + pdfNum(y) + ' m ' +
+      pdfNum(cx + r) + ' ' + pdfNum(y + k) + ' ' + pdfNum(cx + k) + ' ' + pdfNum(y + r) + ' ' + pdfNum(cx) + ' ' + pdfNum(y + r) + ' c ' +
+      pdfNum(cx - k) + ' ' + pdfNum(y + r) + ' ' + pdfNum(cx - r) + ' ' + pdfNum(y + k) + ' ' + pdfNum(cx - r) + ' ' + pdfNum(y) + ' c ' +
+      pdfNum(cx - r) + ' ' + pdfNum(y - k) + ' ' + pdfNum(cx - k) + ' ' + pdfNum(y - r) + ' ' + pdfNum(cx) + ' ' + pdfNum(y - r) + ' c ' +
+      pdfNum(cx + k) + ' ' + pdfNum(y - r) + ' ' + pdfNum(cx + r) + ' ' + pdfNum(y - k) + ' ' + pdfNum(cx + r) + ' ' + pdfNum(y) + ' c S');
+  };
+  /* y = text baseline; align: 'l' | 'c' | 'r' (relative to x) */
+  PdfPage.prototype.text = function(x, y, s, f, size, col, align, spacing) {
+    s = pdfSan(s);
+    var w = pdfWidth(s, f, size) + (spacing ? spacing * s.length : 0);
+    if (align === 'c') x -= w / 2;
+    else if (align === 'r') x -= w;
+    this.o.push('BT /' + (f === 'b' ? 'F2' : 'F1') + ' ' + pdfNum(size) + ' Tf ' + (spacing ? pdfNum(spacing) : '0') + ' Tc ' +
+      pdfRgb(col) + ' rg ' + pdfNum(x) + ' ' + pdfNum(PG.H - y) + ' Td (' + pdfEsc(s) + ') Tj ET');
+  };
+
+  function pdfAssemble(pages, meta) {
+    var out = '%PDF-1.4\n', offs = [], objs = [], k, kids = [];
+    function add(body) { objs.push(body); }
+    add('<< /Type /Catalog /Pages 2 0 R >>');
+    for (k = 0; k < pages.length; k++) kids.push((6 + 2 * k) + ' 0 R');
+    add('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    add('<< /Title (' + pdfEsc(pdfSan(meta.title)) + ') /Subject (' + pdfEsc(pdfSan(meta.subject)) + ') /Creator (GAPI Chart Generator) /Producer (GAPI Chart Generator) /CreationDate (' + meta.pdfDate + ') >>');
+    for (k = 0; k < pages.length; k++) {
+      var stream = pages[k].o.join('\n');
+      add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PG.W + ' ' + PG.H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (7 + 2 * k) + ' 0 R >>');
+      add('<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream');
+    }
+    for (k = 0; k < objs.length; k++) {
+      offs.push(out.length);
+      out += (k + 1) + ' 0 obj\n' + objs[k] + '\nendobj\n';
+    }
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    for (k = 0; k < offs.length; k++) out += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    var bytes = new Uint8Array(out.length);
+    for (k = 0; k < out.length; k++) bytes[k] = out.charCodeAt(k) & 255;
+    return bytes;
   }
 
-  function buildCsv() {
-    var rows = [];
-    rows.push(csvRow([
-      'Criterion ID',
-      'Category',
-      'Criterion Name',
-      'Selected Option',
-      'GAPI Color',
-      'Environmental Impact'
-    ]));
+  var PCOL = {
+    ink: '#12241b', mut: '#587064', line: '#dce6e0', acc: '#0b7a54', accDark: '#0b5e41', accBg: '#e6f4ed',
+    lv: {
+      g: {bg: '#22c55e', fg: '#052e16', label: 'Green'},
+      y: {bg: '#eab308', fg: '#3b2f00', label: 'Yellow'},
+      r: {bg: '#ef4444', fg: '#ffffff', label: 'Red'},
+      w: {bg: '#eef3f0', fg: '#587064', label: 'Not selected'}
+    }
+  };
 
-    var qText = qual === 0 ? D.q[0] : (qual === 1 ? D.q[1] : 'Not selected');
-    var qColor = qual === 0 ? 'Central Circle' : (qual === 1 ? 'No Circle' : 'Unselected');
-    var qImpact = qual === 0 ? 'Quantitative & Qualitative' : (qual === 1 ? 'Qualitative Only' : 'Unselected');
-    rows.push(csvRow(['Q', 'Quantification', 'Quantification', qText, qColor, qImpact]));
+  function pdfPad(n) { return (n < 10 ? '0' : '') + n; }
 
-    var colorMap = {
-      g: ['Green', 'Low impact (Green)'],
-      y: ['Yellow', 'Medium impact (Yellow)'],
-      r: ['Red', 'High impact (Red)']
-    };
+  function buildReportModel() {
+    var now = new Date(), model = {}, sections = [], ids, j, crit, idx, c, rows;
+    model.dateStr = pdfPad(now.getDate()) + '/' + pdfPad(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' +
+      pdfPad(now.getHours()) + ':' + pdfPad(now.getMinutes()) + ':' + pdfPad(now.getSeconds());
+    model.pdfDate = 'D:' + now.getFullYear() + pdfPad(now.getMonth() + 1) + pdfPad(now.getDate()) +
+      pdfPad(now.getHours()) + pdfPad(now.getMinutes()) + pdfPad(now.getSeconds());
+    model.counts = getCounts();
+    model.qual = qual;
+    model.qText = qual === 0 ? D.q[0] : (qual === 1 ? D.q[1] : 'Not selected');
 
-    for (var sIdx = 0; sIdx < D.sections.length; sIdx++) {
-      var sec = D.sections[sIdx];
-      var ids = sec[1];
-      for (var j = 0; j < ids.length; j++) {
-        var crit = findCrit(ids[j]);
-        var idx = sel[crit.id];
-        var optText = idx >= 0 ? crit.o[idx][0] : 'Not selected';
-        var cCode = idx >= 0 ? crit.o[idx][1] : 'w';
-        var cLabel = cCode !== 'w' ? colorMap[cCode][0] : 'Unselected';
-        var impLabel = cCode !== 'w' ? colorMap[cCode][1] : 'Unselected';
-        rows.push(csvRow([crit.id, sec[0], crit.name, optText, cLabel, impLabel]));
+    sections.push({title: 'Quantification', rows: [{
+      no: 'Q', name: 'Quantification', option: model.qText,
+      lv: qual === 0 ? {bg: '#12241b', fg: '#ffffff', label: 'Central circle'} :
+          (qual === 1 ? {bg: '#cfd8d3', fg: '#12241b', label: 'No circle'} : PCOL.lv.w),
+      sel: qual >= 0
+    }]});
+    for (var s = 0; s < D.sections.length; s++) {
+      ids = D.sections[s][1];
+      rows = [];
+      for (j = 0; j < ids.length; j++) {
+        crit = findCrit(ids[j]);
+        idx = sel[crit.id];
+        c = idx >= 0 ? crit.o[idx][1] : 'w';
+        rows.push({no: String(crit.id), name: crit.name, option: idx >= 0 ? crit.o[idx][0] : 'Not selected', lv: PCOL.lv[c], sel: idx >= 0});
+      }
+      sections.push({title: D.sections[s][0], rows: rows});
+    }
+    model.sections = sections;
+
+    /* Pictogram geometry and colours are read from the live SVG so the PDF matches the screen exactly */
+    var geo = {VW: VW, VH: VH, items: [], circle: null}, el, parts, pts, p, m, id;
+    for (id = 1; id <= 15; id++) {
+      el = document.getElementById('S_' + id);
+      parts = pathData[id].replace(/^M/, '').replace(/Z$/, '').split('L');
+      pts = [];
+      for (m = 0; m < parts.length; m++) {
+        p = parts[m].split(' ');
+        pts.push([parseFloat(p[0]), parseFloat(p[1])]);
+      }
+      geo.items.push({id: id, pts: pts, fill: el.getAttribute('fill'), stroke: el.getAttribute('stroke'), lw: parseFloat(el.getAttribute('stroke-width')), c: centroids[id]});
+    }
+    el = document.getElementById('E_1');
+    geo.circle = {cx: parseFloat(el.getAttribute('cx')), cy: parseFloat(el.getAttribute('cy')), r: parseFloat(el.getAttribute('r')), lw: parseFloat(el.getAttribute('stroke-width')), on: qual === 0};
+    model.geo = geo;
+    return model;
+  }
+
+  function buildReportPdf(model) {
+    var pages = [], pg, y, i, r, k;
+    var W = PG.W, H = PG.H, M = PG.M, CW = W - 2 * M;
+    var colX = [M, M + 26, M + 148, M + 431], colW = [26, 122, 283, CW - 431];
+    var FS = 8.5, LH = 11, BOTTOM = H - 52;
+
+    function newPage() { pg = new PdfPage(); pages.push(pg); return pg; }
+
+    function tableHeader(py) {
+      pg.rect(M, py, CW, 20, PCOL.acc);
+      pg.text(colX[0] + colW[0] / 2, py + 13.5, 'No.', 'b', FS, '#ffffff', 'c');
+      pg.text(colX[1] + 6, py + 13.5, 'Criterion', 'b', FS, '#ffffff', 'l');
+      pg.text(colX[2] + 6, py + 13.5, 'Selected option', 'b', FS, '#ffffff', 'l');
+      pg.text(colX[3] + colW[3] / 2, py + 13.5, 'Level', 'b', FS, '#ffffff', 'c');
+      return py + 20;
+    }
+
+    function rowLayout(row) {
+      var a = pdfWrap(row.name, 'b', FS, colW[1] - 12), b = pdfWrap(row.option, 'r', FS, colW[2] - 12);
+      var n = Math.max(a.length, b.length);
+      return {a: a, b: b, h: Math.max(20, n * LH + 9)};
+    }
+
+    function drawRow(row, lay, py) {
+      var off = function(n) { return py + (lay.h - n * LH) / 2 + 8.2; }, kk;
+      pg.line(M, py + lay.h, M + CW, py + lay.h, PCOL.line, 0.6);
+      pg.text(colX[0] + colW[0] / 2, py + lay.h / 2 + 3, row.no, 'b', FS, PCOL.acc, 'c');
+      for (kk = 0; kk < lay.a.length; kk++) pg.text(colX[1] + 6, off(lay.a.length) + kk * LH, lay.a[kk], 'b', FS, PCOL.ink, 'l');
+      for (kk = 0; kk < lay.b.length; kk++) pg.text(colX[2] + 6, off(lay.b.length) + kk * LH, lay.b[kk], 'r', FS, row.sel ? PCOL.ink : '#8a9a92', 'l');
+      pg.rect(colX[3] + 3, py + 3, colW[3] - 6, lay.h - 6, row.lv.bg);
+      pg.text(colX[3] + colW[3] / 2, py + lay.h / 2 + 3, row.lv.label, 'b', FS, row.lv.fg, 'c');
+    }
+
+    /* ---------- Page 1: header ---------- */
+    newPage();
+    var picW = 250, picX = W - M - picW, picY = 34;
+    var geo = model.geo, sc = picW / geo.VW, picH = geo.VH * sc, it, pts, mapped;
+    for (i = 0; i < geo.items.length; i++) {
+      it = geo.items[i];
+      mapped = [];
+      for (k = 0; k < it.pts.length; k++) mapped.push([picX + it.pts[k][0] * sc, picY + it.pts[k][1] * sc]);
+      pg.poly(mapped, it.fill, it.stroke, it.lw * sc);
+    }
+    if (geo.circle.on) pg.circle(picX + geo.circle.cx * sc, picY + geo.circle.cy * sc, geo.circle.r * sc, '#000000', geo.circle.lw * sc);
+    var lsz = Math.max(7, 112 * sc);
+    for (i = 0; i < geo.items.length; i++) {
+      it = geo.items[i];
+      pg.text(picX + it.c[0] * sc, picY + it.c[1] * sc + lsz * 0.35, String(it.id), 'b', lsz, '#111827', 'c');
+    }
+
+    var lw = picX - M - 16;
+    pg.text(M, 46, 'GREEN ANALYTICAL PROCEDURE INDEX', 'b', 7.5, PCOL.acc, 'l', 0.5);
+    pg.text(M, 72, 'GAPI Report Sheet', 'b', 24, PCOL.ink, 'l');
+    pg.text(M, 91, model.dateStr, 'r', 10, PCOL.mut, 'l');
+    pg.line(M, 102, M + lw, 102, PCOL.line, 0.8);
+
+    pg.text(M, 121, 'Assessment summary', 'b', 10.5, PCOL.ink, 'l');
+    pg.text(M, 136, 'Procedure type', 'b', 8, PCOL.mut, 'l');
+    var ql = pdfWrap(model.qText, 'r', 9, lw), yy = 149;
+    for (i = 0; i < ql.length; i++) { pg.text(M, yy, ql[i], 'r', 9, PCOL.ink, 'l'); yy += 11.5; }
+    yy += 6;
+
+    var cnt = model.counts, defs = [
+      ['g', 'Green criteria (low impact)', cnt.g],
+      ['y', 'Yellow criteria (medium impact)', cnt.y],
+      ['r', 'Red criteria (high impact)', cnt.r],
+      ['w', 'Unselected criteria', cnt.w]
+    ];
+    for (i = 0; i < defs.length; i++) {
+      pg.rect(M, yy - 8, 9, 9, PCOL.lv[defs[i][0]].bg, '#9aa8a0', 0.4);
+      pg.text(M + 16, yy, defs[i][1], 'r', 9, PCOL.ink, 'l');
+      pg.text(M + lw, yy, String(defs[i][2]) + ' / 15', 'b', 9, PCOL.ink, 'r');
+      yy += 15;
+    }
+    yy += 2;
+    var bx = M, order = ['g', 'y', 'r', 'w'];
+    for (i = 0; i < order.length; i++) {
+      var bw = lw * cnt[order[i]] / 15;
+      if (bw > 0) { pg.rect(bx, yy, bw, 9, PCOL.lv[order[i]].bg); bx += bw; }
+    }
+    pg.rect(M, yy, lw, 9, null, '#9aa8a0', 0.4);
+    yy += 9;
+
+    y = Math.max(yy, picY + picH) + 20;
+
+    /* ---------- Table ---------- */
+    y = tableHeader(y);
+    var sec, lay, secH = 18;
+    for (i = 0; i < model.sections.length; i++) {
+      sec = model.sections[i];
+      if (y + secH + rowLayout(sec.rows[0]).h > BOTTOM) { newPage(); y = tableHeader(36); }
+      pg.rect(M, y, CW, secH, PCOL.accBg);
+      pg.text(M + 8, y + 13.5, sec.title, 'b', 9, PCOL.accDark, 'l');
+      y += secH;
+      for (r = 0; r < sec.rows.length; r++) {
+        lay = rowLayout(sec.rows[r]);
+        if (y + lay.h > BOTTOM) { newPage(); y = tableHeader(36); }
+        drawRow(sec.rows[r], lay, y);
+        y += lay.h;
       }
     }
 
-    var counts = getCounts();
-    rows.push('');
-    rows.push(csvRow(['Summary', 'Metric', 'Value']));
-    rows.push(csvRow(['Summary', 'Green Criteria (Low Impact)', counts.g]));
-    rows.push(csvRow(['Summary', 'Yellow Criteria (Medium Impact)', counts.y]));
-    rows.push(csvRow(['Summary', 'Red Criteria (High Impact)', counts.r]));
-    rows.push(csvRow(['Summary', 'Unselected Criteria', counts.w]));
-    rows.push(csvRow(['Summary', 'Quantification Mode', qText]));
+    /* ---------- Key / notes ---------- */
+    var notes = pdfWrap('A black circle in the centre of the pictogram marks a procedure used for both qualification and quantification. Black borders enclose each pentagon group that has at least one selected criterion. Numbers in the pictogram correspond to the criterion numbers in the table.', 'r', 8, CW);
+    var keyH = 16 + 14 + notes.length * 10.5 + 8;
+    if (y + 18 + keyH > BOTTOM) { newPage(); y = 36; } else { y += 16; }
+    pg.text(M, y + 8, 'Colour key', 'b', 9.5, PCOL.ink, 'l');
+    var kx = M, ky = y + 24, keys = [['g', 'Green - low environmental impact'], ['y', 'Yellow - medium impact'], ['r', 'Red - high impact'], ['w', 'White - not selected']], kw;
+    for (i = 0; i < keys.length; i++) {
+      pg.rect(kx, ky - 8, 9, 9, PCOL.lv[keys[i][0]].bg, '#9aa8a0', 0.4);
+      pg.text(kx + 14, ky, keys[i][1], 'r', 8, PCOL.ink, 'l');
+      kw = 14 + pdfWidth(pdfSan(keys[i][1]), 'r', 8) + 18;
+      kx += kw;
+    }
+    for (i = 0; i < notes.length; i++) pg.text(M, ky + 18 + i * 10.5, notes[i], 'r', 8, PCOL.mut, 'l');
 
-    return '\uFEFF' + rows.join('\r\n');
+    /* ---------- Footer on every page ---------- */
+    for (i = 0; i < pages.length; i++) {
+      pg = pages[i];
+      pg.line(M, H - 44, W - M, H - 44, PCOL.line, 0.8);
+      pg.text(M, H - 30, 'GAPI Chart Generator - Green Analytical Procedure Index', 'b', 7.5, PCOL.mut, 'l');
+      pg.text(M, H - 20, 'Methodology: Talanta 181 (2018) 204-209, doi:10.1016/j.talanta.2018.01.013', 'r', 7, '#8a9a92', 'l');
+      pg.text(W - M, H - 30, 'Page ' + (i + 1) + ' of ' + pages.length, 'r', 7.5, PCOL.mut, 'r');
+    }
+
+    return pdfAssemble(pages, {title: 'GAPI Report Sheet', subject: 'Green Analytical Procedure Index assessment', pdfDate: model.pdfDate});
   }
 
   $('#bcopy').onclick = function() {
@@ -891,12 +1124,13 @@ footer{border-top:1px solid #dce6e0;border-top:1px solid var(--line);padding:20p
     save('gapi-chart.svg', blob, 'SVG file ready for download' + warnSuffix());
   };
 
-  $('#bcsv').onclick = function() {
+  $('#bpdf').onclick = function() {
     try {
-      var csvBlob = new Blob([buildCsv()], {type: 'text/csv;charset=utf-8;'});
-      save('gapi-selections.csv', csvBlob, 'Selections exported as CSV' + warnSuffix());
+      var bytes = buildReportPdf(buildReportModel());
+      var pdfBlob = new Blob([bytes], {type: 'application/pdf'});
+      save('gapi-report.pdf', pdfBlob, 'PDF report ready for download' + warnSuffix());
     } catch (e) {
-      say('Failed to generate CSV file.', true);
+      say('Failed to generate the PDF report.', true);
     }
   };
 
